@@ -52,7 +52,6 @@ public class BeautifyHook implements IXposedHookLoadPackage {
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
                             try {
-                                if (!ThemeInjector.packReady(ConfigStore.read().theme)) return;
                                 if (!new File(ThemeInjector.ltpDir(), "meta.json").exists()) return;
                                 String json = "{\"md5\":\"HOHO_MD5\",\"minWalletVersion\":\"10.2.23.0000\""
                                         + ",\"outDirName\":\"HOHO/" + ThemeInjector.LTP_NAME + "\""

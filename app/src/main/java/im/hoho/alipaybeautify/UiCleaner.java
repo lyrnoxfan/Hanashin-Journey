@@ -272,5 +272,61 @@ public final class UiCleaner {
         return null;
     }
 
-    private static String describe(View v) { return v.getClass().getSimpleName(); }
+    private static String describe(View v) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(v.getClass().getName());
+        if (v instanceof TextView) {
+            sb.append(" text=").append(((TextView) v).getText());
+        }
+        Rect r = new Rect();
+        try {
+            v.getGlobalVisibleRect(r);
+            sb.append(" rect=").append(r.toShortString());
+        } catch (Throwable ignored) {
+        }
+        return sb.toString();
+    }
+
+    private static void dumpTreeToFile(View decor) {
+        try {
+            StringBuilder sb = new StringBuilder();
+            dumpTree(decor, sb, 0);
+            File root = ConfigStore.root();
+            if (!root.exists()) root.mkdirs();
+            File out = new File(root, "view_tree.txt");
+            FileOutputStream fo = new FileOutputStream(out);
+            try {
+                fo.write(sb.toString().getBytes("UTF-8"));
+            } finally {
+                fo.close();
+            }
+            XposedBridge.log(TAG + "view tree dumped: " + out.getAbsolutePath());
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + "dump tree failed: " + t);
+        }
+    }
+
+    private static void dumpTree(View v, StringBuilder sb, int depth) {
+        if (v == null || depth > 40) return;
+        for (int i = 0; i < depth; i++) sb.append(' ');
+        sb.append(v.getClass().getName());
+        if (v instanceof TextView) {
+            sb.append(" text=\"").append(((TextView) v).getText()).append('"');
+        }
+        if (v.getContentDescription() != null) {
+            sb.append(" desc=\"").append(v.getContentDescription()).append('"');
+        }
+        int[] loc = new int[2];
+        v.getLocationOnScreen(loc);
+        sb.append(" [").append(loc[0]).append(',').append(loc[1]).append(',')
+                .append(v.getWidth()).append('x').append(v.getHeight()).append(']');
+        if (v.isClickable()) sb.append(" click");
+        if (v.isSelected()) sb.append(" selected");
+        if (v.getVisibility() != View.VISIBLE) sb.append(" vis=").append(v.getVisibility());
+        sb.append('\n');
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) dumpTree(g.getChildAt(i), sb, depth + 1);
+        }
+    }
 }

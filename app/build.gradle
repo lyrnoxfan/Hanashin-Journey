@@ -1,5 +1,23 @@
 apply plugin: 'com.android.application'
 
+def git = { List<String> args ->
+    try {
+        def p = new ProcessBuilder(['git'] + args).directory(rootDir).redirectErrorStream(true).start()
+        def out = p.inputStream.text.trim()
+        p.waitFor()
+        return p.exitValue() == 0 ? out : ''
+    } catch (Exception ignored) {
+        return ''
+    }
+}
+def described = git(['describe', '--tags', '--always', '--dirty'])
+def versionNameFromGit = described.startsWith('v') ? described.substring(1) : described
+if (!versionNameFromGit) versionNameFromGit = 'dev'
+def commitCount = git(['rev-list', '--count', 'HEAD'])
+def versionCodeFromGit = commitCount ? commitCount.toInteger() : 1
+def releaseStore = file(System.getenv('KEYSTORE_PATH') ?: 'keystore/release.jks')
+def hasReleaseStore = releaseStore.exists() && System.getenv('KEYSTORE_PASSWORD') && System.getenv('KEY_PASSWORD')
+
 android {
     compileSdkVersion 33
     buildToolsVersion '34.0.0'
@@ -9,13 +27,38 @@ android {
         applicationId "im.hoho.alipaybeautify"
         minSdkVersion 23
         targetSdkVersion 33
-        versionCode 6
-        versionName "4.1.0"
+        versionCode versionCodeFromGit
+        versionName versionNameFromGit
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseStore) {
+                storeFile releaseStore
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS') ?: 'hanashin'
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig hasReleaseStore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    applicationVariants.configureEach { variant ->
+        variant.outputs.configureEach { output ->
+            outputFileName = "Hanashin-${variant.versionName}-${variant.buildType.name}.apk"
+        }
     }
 }
 

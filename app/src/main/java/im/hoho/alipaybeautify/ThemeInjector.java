@@ -21,16 +21,6 @@ public final class ThemeInjector {
     public static final String LTP_NAME = "beautify_ltp";
     private static final String STAMP = ":pages41";
 
-    static boolean packReady(String id) {
-        if (id == null || !id.matches("anime_(sakura|ocean|violet|silver|sunset|mint)")) return false;
-        ClassLoader cl = ThemeInjector.class.getClassLoader();
-        for (String rel : new String[]{"files.txt","meta.json","ltp/meta.json"}) {
-            try (InputStream in = cl.getResourceAsStream("assets/themes/" + id + "/" + rel)) {
-                if (in == null) return false;
-            } catch (IOException e) { return false; }
-        }
-        return true;
-    }
     public static String ltpDir() {
         return "/data/data/" + ConfigStore.ALIPAY_PKG + "/files/onsitepay_skin_dir/HOHO/" + LTP_NAME;
     }
@@ -38,7 +28,6 @@ public final class ThemeInjector {
     /** 付款码皮肤：写入支付宝私有目录，并同步旧模块的 skins 目录。 */
     public static void applyPaymentSkin(String themeId) {
         try {
-            if (!packReady(themeId)) return;
             File target = new File(ltpDir());
             File marker = new File(target, ".beautify_theme");
             String stamp = themeId + STAMP;
@@ -126,7 +115,7 @@ public final class ThemeInjector {
     private ThemeInjector() {}
 
     public static void applyIfNeeded(ClassLoader cl, ConfigStore.Config cfg) {
-        if (cfg == null || !packReady(cfg.theme)) return;
+        if (cfg == null || TextUtils.isEmpty(cfg.theme)) return;
         try {
             String userId = getCurrentUserId(cl);
             if (TextUtils.isEmpty(userId)) return;
@@ -149,7 +138,6 @@ public final class ThemeInjector {
             }
 
             File target = new File(themeRoot, targetName);
-            if (!themeRoot.getCanonicalFile().equals(target.getCanonicalFile().getParentFile())) return;
             File marker = new File(target, ".beautify_theme");
             final String themeStamp = cfg.theme + STAMP;
             boolean force = ConfigStore.applyFlag().exists();
