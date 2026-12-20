@@ -1,0 +1,44 @@
+[
+  {
+    "id": "anime_sakura",
+    "name": "樱花少女",
+    "desc": "粉紫樱花 · 元气少女",
+    "bg": "#341458",
+    "accent": "#CE56AA"
+  },
+  {
+    "id": "anime_ocean",
+    "name": "苍蓝少女",
+    "desc": "海蓝清新 · 双马尾",
+    "bg": "#0A2450",
+    "accent": "#4096D0"
+  },
+  {
+    "id": "anime_violet",
+    "name": "紫夜少女",
+    "desc": "深紫夜色 · 神秘优雅",
+    "bg": "#1C0E3E",
+    "accent": "#8044BE"
+  },
+  {
+    "id": "anime_silver",
+    "name": "银月少女",
+    "desc": "银白月光 · 清冷",
+    "bg": "#1A203A",
+    "accent": "#7890C2"
+  },
+  {
+    "id": "anime_sunset",
+    "name": "暖阳少女",
+    "desc": "暖橙夕阳 · 元气满满",
+    "bg": "#561E1A",
+    "accent": "#E88442"
+  },
+  {
+    "id": "anime_mint",
+    "name": "薄荷少女",
+    "desc": "薄荷青绿 · 清新治愈",
+    "bg": "#0A3432",
+    "accent": "#40AC92"
+  }
+]

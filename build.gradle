@@ -1,0 +1,17 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        maven { url "https://api.xposed.info/" }
+        google()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:7.4.2'
+    }
+}
+allprojects {
+    repositories {
+        mavenCentral()
+        maven { url "https://api.xposed.info/" }
+        google()
+    }
+}
