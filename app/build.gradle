@@ -15,7 +15,7 @@ def versionNameFromGit = described.startsWith('v') ? described.substring(1) : de
 if (!versionNameFromGit) versionNameFromGit = 'dev'
 def commitCount = git(['rev-list', '--count', 'HEAD'])
 def versionCodeFromGit = commitCount ? commitCount.toInteger() : 1
-def releaseStore = file(System.getenv('KEYSTORE_PATH') ?: 'keystore/release.jks')
+def releaseStore = rootProject.file(System.getenv('KEYSTORE_PATH') ?: 'keystore/release.jks')
 def hasReleaseStore = releaseStore.exists() && System.getenv('KEYSTORE_PASSWORD') && System.getenv('KEY_PASSWORD')
 
 android {
