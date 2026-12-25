@@ -28,16 +28,19 @@
 
 - 在 [Releases](../../releases) 下载最新 APK。
 - 设备需安装兼容 Xposed 的框架（如 LSPosed / Vector），作用域勾选支付宝。
-- 首次使用需授予「所有文件访问权限」，用于写入主题和配置。
-- 安装后在「花信」App 选择主题并点击应用，再重新进入支付宝。
+- **只浏览无需存储权限**。切换站点、预览场景或旋转屏幕都不会应用主题。
+- 首次保存前，点击「开启文件权限」：Android 6–10 允许存储访问，Android 11 及以上开启「所有文件访问权限」，用于读写共享配置。
+- 从系统设置返回后，确认预览，点击「使用此主题」或「重新应用」，再重新进入支付宝。单独保存「界面设置」不会应用预览中的站点。
 
 ## 构建
 
 需要 JDK 17、Android SDK Platform 33、Build Tools 34.0.0。
 
 ```bash
-./gradlew assembleDebug
+./gradlew lintDebug testDebugUnitTest assembleDebug
 ```
+
+本地单元测试无需设备，覆盖配置兼容性、异常写入、站点与资源目录对应关系、PNG 文件头和各主题的 `files.txt` 清单。图鉴站点、配色和预览路径集中在 [`Station.java`](app/src/main/java/im/hoho/alipaybeautify/Station.java)。
 
 Release 构建：
 
@@ -47,7 +50,7 @@ KEYSTORE_PASSWORD=*** KEY_ALIAS=hanashin KEY_PASSWORD=*** \
 ./gradlew assembleRelease
 ```
 
-没有配置签名密钥时会使用 debug 签名。仓库不包含签名密钥。
+本地没有配置签名密钥时会使用 debug 签名。仓库不包含签名密钥。
 
 ## 版本与发布
 
@@ -56,7 +59,9 @@ KEYSTORE_PASSWORD=*** KEY_ALIAS=hanashin KEY_PASSWORD=*** \
 - `versionName` 来自 `git describe --tags --always --dirty`
 - `versionCode` 来自提交数 `git rev-list --count HEAD`
 
-推送 `v*` 标签时，GitHub Actions 会自动构建 APK 并创建 GitHub Release。也支持手动运行 `Build and Release APK` 工作流。
+GitHub Actions 在主分支和 PR 上先运行测试再构建 APK。PR 构建不读取签名密钥。手动运行 `Build and Release APK` 可生成构建产物。
+
+推送 `v*` 标签时才创建 GitHub Release。请预先配置 `KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_PASSWORD` 和可选的 `KEY_ALIAS`（默认 `hanashin`）；签名配置不完整时标签构建会停止，避免误发 debug 签名包。
 
 ```bash
 git tag v4.1.0

@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">花信画册</string>
+    <string name="station_caption">%1$s　/　%2$s</string>
+    <string name="apply_station">使用此主题　·　%1$s</string>
+    <string name="reapply_station">重新应用　·　%1$s</string>
 </resources>

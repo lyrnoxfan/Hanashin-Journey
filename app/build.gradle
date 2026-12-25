@@ -47,11 +47,6 @@ android {
         }
     }
 
-    lintOptions {
-        checkReleaseBuilds false
-        abortOnError false
-    }
-
     buildTypes {
         release {
             minifyEnabled false
@@ -67,12 +62,14 @@ android {
     }
 }
 
-repositories {
-    mavenCentral()
-    maven { url "https://api.xposed.info/" }
-}
-
 dependencies {
     compileOnly 'de.robv.android.xposed:api:82'
     implementation 'com.alibaba:fastjson:1.1.72.android'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// Changes to assets must invalidate the catalog integrity tests, even without Java changes.
+tasks.withType(Test).configureEach {
+    inputs.dir('src/main/assets')
+    systemProperty 'hanashin.assets', file('src/main/assets').absolutePath
 }
